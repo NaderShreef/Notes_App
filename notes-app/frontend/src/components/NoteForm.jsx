@@ -54,9 +54,7 @@ const NoteForm = () => {
         <button type="submit">Save Note</button>
         {
           <p className="error">
-            {emptyFields.length > 0
-              ? `Please fill in the ${emptyFields.join(" and ")}`
-              : error}
+            {emptyFields.length > 0 ? `Please fill in all the fields}` : error}
           </p>
         }
       </form>
