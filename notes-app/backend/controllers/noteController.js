@@ -64,23 +64,34 @@ const deleteNote = async (req, res) => {
 //Update a note
 const updateNote = async (req, res) => {
   const { id } = req.params;
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    return res.status(404).json({ error: "That note does not exist" });
+  const { title, body } = req.body;
+
+  if (!mongoose.isValidObjectId(id)) {
+    return res.status(404).json({ message: "Note not found" });
   }
+
+  const emptyFields = [];
+  if (!title || !title.trim()) emptyFields.push("title");
+  if (!body || !body.trim()) emptyFields.push("body");
+
+  if (emptyFields.length > 0) {
+    return res
+      .status(400)
+      .json({ message: "Please fill in all the fields", emptyFields });
+  }
+
   try {
-    const notes = await Note.findOneAndUpdate(
-      { _id: id },
-      {
-        ...req.body,
-      },
-      { returnDocument: "after" },
+    const note = await Note.findByIdAndUpdate(
+      id,
+      { title, body },
+      { returnDocument: "after", runValidators: true },
     );
 
-    if (!notes) {
-      return res.status(404).json({ error: "No such note" });
+    if (!note) {
+      return res.status(404).json({ message: "Note not found" });
     }
 
-    res.status(200).json(notes);
+    res.status(200).json(note);
   } catch (err) {
     res.status(500).json({ message: "Server error" });
   }

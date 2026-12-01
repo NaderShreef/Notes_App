@@ -238,3 +238,8 @@ button.danger:hover {
   text-align: left;
   font-size: 0.9rem;
 }
+.note-card.editing input.input-error,
+.note-card.editing textarea.input-error {
+  border-color: var(--danger);
+  background: #ff6d6d21;
+}
