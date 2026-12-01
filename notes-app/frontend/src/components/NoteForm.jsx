@@ -7,6 +7,7 @@ const NoteForm = () => {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [error, setError] = useState(null);
+  const [emptyFields, setEmptyFields] = useState([]);
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -20,12 +21,14 @@ const NoteForm = () => {
 
       if (!response.ok) {
         setError(json.message);
+        setEmptyFields(json.emptyFields || []);
         return;
       }
 
       setTitle("");
       setBody("");
       setError(null);
+      setEmptyFields([]);
       dispatch({ type: "CREATE_NOTE", payload: json });
     } catch (err) {
       setError("Could not reach the server");
@@ -40,13 +43,22 @@ const NoteForm = () => {
           onChange={(e) => setTitle(e.target.value)}
           value={title}
           placeholder="Title"
+          className={emptyFields.includes("title") ? "input-error" : ""}
         />
         <textarea
           onChange={(e) => setBody(e.target.value)}
           value={body}
           placeholder="Body"
+          className={emptyFields.includes("body") ? "input-error" : ""}
         />
         <button type="submit">Save Note</button>
+        {
+          <p className="error">
+            {emptyFields.length > 0
+              ? `Please fill in the ${emptyFields.join(" and ")}`
+              : error}
+          </p>
+        }
       </form>
     </section>
   );

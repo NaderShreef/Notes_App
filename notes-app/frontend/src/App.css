@@ -221,3 +221,20 @@ button.danger:hover {
     position: static;
   }
 }
+
+.note-form input.input-error,
+.note-form textarea.input-error {
+  border-color: var(--danger);
+  background: #ff6d6d21;
+}
+
+.note-form input.input-error:focus,
+.note-form textarea.input-error:focus {
+  box-shadow: 0 0 0 3px rgb(170, 20, 0);
+}
+
+.note-form .error {
+  padding: 0;
+  text-align: left;
+  font-size: 0.9rem;
+}
