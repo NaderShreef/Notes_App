@@ -5,7 +5,7 @@ const API_URL = `${import.meta.env.VITE_API_URL}/notes`;
 const NoteForm = () => {
   const { dispatch } = useNoteContext();
   const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
+  const [content, setContent] = useState("");
   const [error, setError] = useState(null);
   const [emptyFields, setEmptyFields] = useState([]);
   const handleSubmit = async (e) => {
@@ -14,7 +14,7 @@ const NoteForm = () => {
     try {
       const response = await fetch(API_URL, {
         method: "POST",
-        body: JSON.stringify({ title, body }),
+        body: JSON.stringify({ title, content }),
         headers: { "Content-Type": "application/json" },
       });
       const json = await response.json();
@@ -26,7 +26,7 @@ const NoteForm = () => {
       }
 
       setTitle("");
-      setBody("");
+      setContent("");
       setError(null);
       setEmptyFields([]);
       dispatch({ type: "CREATE_NOTE", payload: json });
@@ -46,15 +46,15 @@ const NoteForm = () => {
           className={emptyFields.includes("title") ? "input-error" : ""}
         />
         <textarea
-          onChange={(e) => setBody(e.target.value)}
-          value={body}
-          placeholder="Body"
-          className={emptyFields.includes("body") ? "input-error" : ""}
+          onChange={(e) => setContent(e.target.value)}
+          value={content}
+          placeholder="Content"
+          className={emptyFields.includes("content") ? "input-error" : ""}
         />
         <button type="submit">Save Note</button>
         {
           <p className="error">
-            {emptyFields.length > 0 ? `Please fill in all the fields` : error}
+            {emptyFields.length > 0 ? `Please write a title` : error}
           </p>
         }
       </form>

@@ -8,23 +8,31 @@ const NoteDetails = ({ note }) => {
   const { dispatch } = useNoteContext();
   const [isEditing, setIsEditing] = useState(false);
   const [title, setTitle] = useState(note.title);
-  const [body, setBody] = useState(note.body);
+  const [content, setContent] = useState(note.content);
   const [error, setError] = useState(null);
   const [emptyFields, setEmptyFields] = useState([]);
   const handleDelete = async () => {
-    const response = await fetch(`${API_URL}/${note._id}`, {
-      method: "DELETE",
-    });
-    const json = await response.json();
-    if (response.ok) {
-      dispatch({ type: "DELETE_NOTE", payload: json });
+    try {
+      const response = await fetch(`${API_URL}/${note._id}`, {
+        method: "DELETE",
+      });
+      const json = await response.json();
+      if (response.ok) {
+        dispatch({ type: "DELETE_NOTE", payload: json });
+      } else if (response.status === 404) {
+        dispatch({ type: "DELETE_NOTE", payload: note });
+      } else {
+        setError(json.message);
+      }
+    } catch (err) {
+      setError("Could not reach the server");
     }
   };
   const handleSave = async () => {
     try {
       const response = await fetch(`${API_URL}/${note._id}`, {
-        method: "PATCH",
-        body: JSON.stringify({ title, body }),
+        method: "PUT",
+        body: JSON.stringify({ title, content }),
         headers: { "Content-Type": "application/json" },
       });
       const json = await response.json();
@@ -45,7 +53,7 @@ const NoteDetails = ({ note }) => {
   };
   const handleCancel = () => {
     setTitle(note.title);
-    setBody(note.body);
+    setContent(note.content);
     setError(null);
     setEmptyFields([]);
     setIsEditing(false);
@@ -61,10 +69,10 @@ const NoteDetails = ({ note }) => {
           className={emptyFields.includes("title") ? "input-error" : ""}
         />
         <textarea
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          placeholder="Body"
-          className={emptyFields.includes("body") ? "input-error" : ""}
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+          placeholder="Content"
+          className={emptyFields.includes("content") ? "input-error" : ""}
         />
         {error && <p className="error">{error}</p>}
         <div className="actions">
@@ -79,7 +87,7 @@ const NoteDetails = ({ note }) => {
     return (
       <div className="note-card">
         <h3>{note.title}</h3>
-        <p>{note.body}</p>
+        <p>{note.content}</p>
         <div className="actions">
           <button className="secondary" onClick={() => setIsEditing(true)}>
             Edit

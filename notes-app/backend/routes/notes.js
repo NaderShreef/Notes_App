@@ -18,5 +18,5 @@ router.post("/", createNote);
 // delete note
 router.delete("/:id", deleteNote);
 // update note
-router.patch("/:id", updateNote);
+router.put("/:id", updateNote);
 module.exports = router;
