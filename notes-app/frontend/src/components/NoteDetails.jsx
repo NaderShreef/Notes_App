@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNoteContext } from "../hooks/useNoteContext";
+import { formatCleanDate } from "../utils/formatDate";
 
 //variable
 const API_URL = `${import.meta.env.VITE_API_URL}/notes`;
@@ -74,6 +75,7 @@ const NoteDetails = ({ note }) => {
           placeholder="Content"
           className={emptyFields.includes("content") ? "input-error" : ""}
         />
+
         {error && <p className="error">{error}</p>}
         <div className="actions">
           <button className="secondary" onClick={handleCancel}>
@@ -88,7 +90,9 @@ const NoteDetails = ({ note }) => {
       <div className="note-card">
         <h3>{note.title}</h3>
         <p>{note.content}</p>
+
         <div className="actions">
+          <p>Created at: {formatCleanDate(note.createdAt)}</p>
           <button className="secondary" onClick={() => setIsEditing(true)}>
             Edit
           </button>

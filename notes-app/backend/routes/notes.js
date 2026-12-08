@@ -7,8 +7,11 @@ const {
   deleteNote,
   updateNote,
 } = require("../controllers/noteController");
+const validateId = require("../middleware/validateId");
+
 const router = express.Router();
 
+router.param("id", validateId);
 // get all notes
 router.get("/", getNotes);
 //get one note
