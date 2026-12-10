@@ -282,3 +282,9 @@ button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
+.char-count {
+  align-self: flex-end;
+  margin-top: -6px;
+  font-size: 0.8rem;
+  color: var(--brown-soft);
+}

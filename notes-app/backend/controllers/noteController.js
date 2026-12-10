@@ -1,6 +1,7 @@
 const Note = require("../models/note.js");
 const mongoose = require("mongoose");
-
+const { validateTitle } = require("../utils/validateNote");
+const MAX_TITLE_LENGTH = 40;
 // Get all notes
 const getNotes = async (req, res) => {
   try {
@@ -28,17 +29,16 @@ const getNote = async (req, res) => {
 
 // Create a note
 const createNote = async (req, res) => {
-  const { title, content } = req.body;
-
-  const emptyFields = [];
-  if (!title || !title.trim()) emptyFields.push("title");
-
-  if (emptyFields.length > 0) {
-    return res.status(400).json({ message: "Please add a title", emptyFields });
+  const { cleanTitle, message } = validateTitle(req.body.title);
+  if (message) {
+    return res.status(400).json({ message, emptyFields: ["title"] });
   }
 
   try {
-    const note = await Note.create({ title, content });
+    const note = await Note.create({
+      title: cleanTitle,
+      content: req.body.content,
+    });
     res.status(201).json(note);
   } catch (err) {
     if (err.name === "ValidationError") {
@@ -65,29 +65,18 @@ const deleteNote = async (req, res) => {
 
 // Update a note
 const updateNote = async (req, res) => {
-  const { id } = req.params;
-  const { title, content } = req.body;
-
-  if (!mongoose.isValidObjectId(id)) {
-    return res.status(404).json({ message: "Note not found" });
-  }
-
-  const emptyFields = [];
-  if (!title || !title.trim()) emptyFields.push("title");
-
-  if (emptyFields.length > 0) {
-    return res.status(400).json({ message: "Please add a title", emptyFields });
+  const { cleanTitle, message } = validateTitle(req.body.title);
+  if (message) {
+    return res.status(400).json({ message, emptyFields: ["title"] });
   }
 
   try {
     const note = await Note.findByIdAndUpdate(
-      id,
-      { title, content: content ?? "" },
+      req.params.id,
+      { title: cleanTitle, content: req.body.content ?? "" },
       { returnDocument: "after", runValidators: true },
     );
-
     if (!note) return res.status(404).json({ message: "Note not found" });
-
     res.status(200).json(note);
   } catch (err) {
     if (err.name === "ValidationError") {

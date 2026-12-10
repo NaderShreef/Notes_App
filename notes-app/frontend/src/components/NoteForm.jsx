@@ -44,9 +44,11 @@ const NoteForm = () => {
           type="text"
           value={title}
           placeholder="Title"
+          maxLength={40}
           className={emptyFields.includes("title") ? "input-error" : ""}
           onChange={(e) => setTitle(e.target.value)}
         />
+        <small className="char-count">{title.length}/40</small>
         <textarea
           value={content}
           placeholder="Content"
