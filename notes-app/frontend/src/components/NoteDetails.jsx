@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNoteContext } from "../hooks/useNoteContext";
 import { request } from "../api/request";
+import { formatCleanDate } from "../utils/formatDate";
 
 const API_URL = `${import.meta.env.VITE_API_URL}/notes`;
 
@@ -70,12 +71,14 @@ const NoteDetails = ({ note }) => {
           type="text"
           value={title}
           placeholder="Title"
+          maxLength={40}
           className={emptyFields.includes("title") ? "input-error" : ""}
           onChange={(e) => {
             setTitle(e.target.value);
             setEmptyFields((prev) => prev.filter((f) => f !== "title"));
           }}
         />
+        <small className="char-count">{title.length}/40</small>
         <textarea
           value={content}
           placeholder="Content"
@@ -102,6 +105,7 @@ const NoteDetails = ({ note }) => {
     <div className="note-card">
       <h3>{note.title}</h3>
       <p>{note.content}</p>
+      <p>{formatCleanDate(note.createdAt)}</p>
       {error && <p className="error">{error}</p>}
 
       {confirmingDelete ? (

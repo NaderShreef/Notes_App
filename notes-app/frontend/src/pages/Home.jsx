@@ -38,9 +38,7 @@ const Home = () => {
         )}
 
         {!error && notes === null && <p className="empty">Loading...</p>}
-        {notes && notes.length === 0 && (
-          <p className="empty">There are no notes yet</p>
-        )}
+        {notes && notes.length === 0 && <p className="empty">No notes yet</p>}
         {notes &&
           notes.map((note) => <NoteDetails key={note._id} note={note} />)}
       </section>
